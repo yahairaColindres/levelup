@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunklevelup=self.webpackChunklevelup||[]).push([[9],{1009:function(e,l,u){var t=u(1941);Object.defineProperty(l,"__esModule",{value:!0}),l.default=void 0;var a=t(u(5649)),f=u(184),d=(0,a.default)((0,f.jsx)("path",{d:"M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"}),"ChevronLeft");l.default=d}}]);
+//# sourceMappingURL=9.71e53070.chunk.js.map
