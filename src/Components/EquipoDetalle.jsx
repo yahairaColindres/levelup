@@ -1,92 +1,218 @@
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
-import CardMedia from '@mui/material/CardMedia'
-import Typography from '@mui/material/Typography'
-import '../Styles/Style.css'
-import Stack from '@mui/material/Stack'
-import Button from '@mui/material/Button'
-import TextField from '@mui/material/TextField'
-import dayjs from 'dayjs'
-import { DemoContainer, DemoItem } from '@mui/x-date-pickers/internals/demo'
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
-import { DatePicker } from '@mui/x-date-pickers/DatePicker'
+import React, { useState } from 'react'
 
-// los props son las propiedades que recibde desde el cardCLientes, todas las propiedades y valores del api consultada
-export default function EquipoDetalle (props) {
-  const { info, handleClose } = props
-  const { name } = info
-  const yesterday = dayjs().subtract(1, 'day')
+const ESTADOS_TIMELINE = ['Recibido', 'En diagnóstico', 'En reparación', 'Listo', 'Entregado']
+const PRIORIDADES = ['Alta', 'Media', 'Baja']
+
+const prioridadConfig = {
+  Alta:  { cls: 'badge-priority-high',   emoji: '🔴' },
+  Media: { cls: 'badge-priority-medium', emoji: '🟡' },
+  Baja:  { cls: 'badge-priority-low',    emoji: '🟢' }
+}
+
+const TIPO_ICON = {
+  laptop: '💻', celular: '📱', tablet: '📱',
+  television: '📺', tv: '📺', impresora: '🖨️',
+  consola: '🎮', default: '🔌'
+}
+
+function getEquipoIcon (tipo) {
+  if (!tipo) return TIPO_ICON.default
+  const t = tipo.toLowerCase()
+  for (const key of Object.keys(TIPO_ICON)) {
+    if (t.includes(key)) return TIPO_ICON[key]
+  }
+  return TIPO_ICON.default
+}
+
+export default function EquipoDetalle ({ info, handleClose }) {
+  const {
+    name, priority, estado, EquipmentType, Costumer,
+    Diagnoses, createdAt, description
+  } = info
+
+  const tipoNombre = EquipmentType?.name || info.type || ''
+  const [estadoActual, setEstadoActual] = useState(estado || 'Recibido')
+  const [prioridad, setPrioridad] = useState(priority || 'Media')
+  const [saving, setSaving] = useState(false)
+
+  const stepIndex = ESTADOS_TIMELINE.indexOf(estadoActual)
+
+  const handleSave = async () => {
+    setSaving(true)
+    // TODO: llamar al API para actualizar estado y prioridad
+    await new Promise(r => setTimeout(r, 600))
+    setSaving(false)
+    handleClose()
+  }
+
+  const priorConf = prioridadConfig[prioridad] || prioridadConfig.Media
+
   return (
-    <div className='box1'>
-      <Card sx={{ maxWidth: 845 }}>
-        <Stack direction='row' spacing={2}>
-          <Button size='large' color='error' onClick={handleClose}>X</Button>
-        </Stack>
-        <CardMedia
-          sx={{ height: 340, width: 740, backgroundSize: 'contain' }}
-          image='https://images.vexels.com/media/users/3/158483/isolated/preview/68984377806c969d9504f0faaaede75f-silueta-de-computadora.png'
-          title='name'
-        />
-        <CardContent>
-          <div className='center'>
-            <Typography gutterBottom variant='h5' component='div'>
-              <h2>  {name}</h2>
-            </Typography>
-          </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
 
-          <Typography variant='body2' color='text.secondary'>
-
-            <div id='contenedor' className='box2'>
-              <div>
-                <h3 className='letraNegrita'> INFORMACION DE EQUIPO  </h3>
-                <TextField label='ESTADO' value={name} color='primary' focused className='textsize' />
-                <TextField label='CLIENTE' value={name} color='primary' focused className='textsize' />
-                <TextField label='EQUIPO' value={name} color='primary' focused className='textsize' />
-                <TextField label='DIAGNÓTICO' value={name} color='primary' focused className='textsize' />
-                <div className='box2'>
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DemoContainer
-                      components={[
-                        'DatePicker'
-                      ]}
-                    >
-                      <DemoItem label='FECHA INICIO'>
-                        <DatePicker
-                          defaultValue={yesterday}
-                          disablePast
-                          views={['year', 'month', 'day']}
-                        />
-                      </DemoItem>
-                    </DemoContainer>
-                  </LocalizationProvider>
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DemoContainer
-                      components={[
-                        'DatePicker'
-                      ]}
-                    >
-                      <DemoItem label='FECHA ENTREGA'>
-                        <DatePicker
-                          defaultValue={yesterday}
-                          disablePast
-                          views={['year', 'month', 'day']}
-                        />
-                      </DemoItem>
-                    </DemoContainer>
-                  </LocalizationProvider>
-                </div>
-              </div>
+      {/* Encabezado del equipo */}
+      <div style={{
+        display: 'flex', gap: 'var(--spacing-lg)', alignItems: 'flex-start'
+      }}>
+        <div style={{
+          width: 72, height: 72, borderRadius: 'var(--radius-lg)',
+          background: 'linear-gradient(135deg, #1a2540, #0f1726)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 40, flexShrink: 0,
+          border: '1px solid var(--clr-border)'
+        }}>
+          {getEquipoIcon(tipoNombre)}
+        </div>
+        <div style={{ flex: 1 }}>
+          <h3 style={{
+            fontFamily: 'var(--font-display)', fontSize: 22,
+            fontWeight: 700, color: 'var(--clr-text-primary)', marginBottom: 4
+          }}>
+            {name || 'Equipo'}
+          </h3>
+          {tipoNombre && (
+            <div style={{ fontSize: 13, color: 'var(--clr-text-muted)' }}>{tipoNombre}</div>
+          )}
+          {Costumer && (
+            <div style={{ fontSize: 13, color: 'var(--clr-text-secondary)', marginTop: 4 }}>
+              👤 Cliente: <strong>{Costumer.name}</strong>
             </div>
-          </Typography>
-        </CardContent>
-        <CardMedia
-          sx={{ height: 230, width: 150, backgroundSize: 'contain', margin: '0 auto' }}
-          image='https://w7.pngwing.com/pngs/295/748/png-transparent-blue-diskette-icon-computer-icons-floppy-disk-save-button-miscellaneous-blue-angle-thumbnail.png'
-          title='Actualizar'
+          )}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+            <span className={`badge ${priorConf.cls}`}>
+              <span className="badge-dot" />
+              {priorConf.emoji} {prioridad}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Timeline de estado */}
+      <div className="card">
+        <div className="card-header">
+          <h3>📍 Progreso del Servicio</h3>
+        </div>
+        <div className="card-body">
+          <div className="status-timeline">
+            {ESTADOS_TIMELINE.map((step, i) => (
+              <div
+                key={step}
+                className={`status-step${i < stepIndex ? ' completed' : ''}${i === stepIndex ? ' current' : ''}`}
+                onClick={() => setEstadoActual(step)}
+                style={{ cursor: 'pointer' }}
+              >
+                <div className="status-step-dot">
+                  {i < stepIndex ? '✓' : i === stepIndex ? '●' : ''}
+                </div>
+                <div className="status-step-label">{step}</div>
+              </div>
+            ))}
+          </div>
+          <p style={{ fontSize: 12, color: 'var(--clr-text-muted)', textAlign: 'center', marginTop: 8 }}>
+            Haz clic en un paso para actualizar el estado
+          </p>
+        </div>
+      </div>
+
+      {/* Detalle del equipo */}
+      <div className="form-row">
+        <div className="form-group">
+          <label className="form-label">Estado actual</label>
+          <select
+            id="equipo-estado-select"
+            className="form-select"
+            value={estadoActual}
+            onChange={e => setEstadoActual(e.target.value)}
+          >
+            {ESTADOS_TIMELINE.map(e => (
+              <option key={e} value={e}>{e}</option>
+            ))}
+          </select>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Prioridad</label>
+          <select
+            id="equipo-prioridad-select"
+            className="form-select"
+            value={prioridad}
+            onChange={e => setPrioridad(e.target.value)}
+          >
+            {PRIORIDADES.map(p => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Descripción del problema */}
+      {description && (
+        <div className="form-group">
+          <label className="form-label">Descripción del Problema</label>
+          <div style={{
+            padding: 'var(--spacing-md)',
+            background: 'var(--clr-bg-input)',
+            border: '1px solid var(--clr-border)',
+            borderRadius: 'var(--radius-md)',
+            fontSize: 14, color: 'var(--clr-text-secondary)',
+            lineHeight: 1.6
+          }}>
+            {description}
+          </div>
+        </div>
+      )}
+
+      {/* Diagnósticos relacionados */}
+      {Diagnoses && Diagnoses.length > 0 && (
+        <div className="card">
+          <div className="card-header">
+            <h3>🔬 Diagnósticos</h3>
+          </div>
+          <div className="card-body" style={{ padding: 0 }}>
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Descripción</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Diagnoses.map((d, i) => (
+                  <tr key={i}>
+                    <td>{d.description || d.desc || '—'}</td>
+                    <td>{d.createdAt ? new Date(d.createdAt).toLocaleDateString('es-HN') : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Fecha de ingreso */}
+      {createdAt && (
+        <div style={{ fontSize: 12, color: 'var(--clr-text-muted)' }}>
+          📅 Fecha de ingreso: {new Date(createdAt).toLocaleDateString('es-HN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+        </div>
+      )}
+
+      {/* Botones */}
+      <div style={{ display: 'flex', gap: 'var(--spacing-sm)', justifyContent: 'flex-end' }}>
+        <button
+          id="equipo-detalle-cancelar"
+          className="btn btn-outline"
           onClick={handleClose}
-        />
-      </Card>
+        >
+          Cancelar
+        </button>
+        <button
+          id="equipo-detalle-guardar"
+          className="btn btn-primary"
+          onClick={handleSave}
+          disabled={saving}
+        >
+          {saving ? '⏳ Guardando...' : '💾 Guardar Cambios'}
+        </button>
+      </div>
     </div>
   )
 }

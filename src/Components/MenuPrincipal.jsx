@@ -1,175 +1,150 @@
-import * as React from 'react'
-import { styled, useTheme } from '@mui/material/styles'
-import Box from '@mui/material/Box'
-import Drawer from '@mui/material/Drawer'
-import CssBaseline from '@mui/material/CssBaseline'
-import MuiAppBar from '@mui/material/AppBar'
-import Toolbar from '@mui/material/Toolbar'
-import List from '@mui/material/List'
-import Typography from '@mui/material/Typography'
-import Divider from '@mui/material/Divider'
-import IconButton from '@mui/material/IconButton'
-import MenuIcon from '@mui/icons-material/Menu'
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import ListItem from '@mui/material/ListItem'
-import ListItemButton from '@mui/material/ListItemButton'
-import ListItemIcon from '@mui/material/ListItemIcon'
-import ListItemText from '@mui/material/ListItemText'
-import InboxIcon from '@mui/icons-material/MoveToInbox'
-import MailIcon from '@mui/icons-material/Mail'
+import React, { useState } from 'react'
 import { Link, useLocation, Outlet } from 'react-router-dom'
-// se debe exportar el react-router-dom para poder realizar los enlaces a las paginas, antes se debe instalar en el proyecto con el comando yarn add react-router-dom@6 o yarn add react-router-dom
-const drawerWidth = 240
 
-// se usa para las transiciones del menu lateral
-const Main = styled('main', { shouldForwardProp: (prop) => prop !== 'open' })(
-  ({ theme, open }) => ({
-    flexGrow: 1,
-    padding: theme.spacing(3),
-    transition: theme.transitions.create('margin', {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.leavingScreen
-    }),
-    marginLeft: `-${drawerWidth}px`,
-    ...(open && {
-      transition: theme.transitions.create('margin', {
-        easing: theme.transitions.easing.easeOut,
-        duration: theme.transitions.duration.enteringScreen
-      }),
-      marginLeft: 0
-    })
-  })
-)
+// Íconos SVG inline para no depender de iconos externos
+const Icons = {
+  dashboard: '🏠',
+  clientes: '👥',
+  equipos: '🔧',
+  pagos: '💳',
+  ventas: '🛒',
+  reportes: '📊',
+  toggle: '☰',
+  close: '✕',
+  zap: '⚡'
+}
 
-// se usa para las transiciones del menu lateral
-const AppBar = styled(MuiAppBar, {
-  shouldForwardProp: (prop) => prop !== 'open'
-})(({ theme, open }) => ({
-  transition: theme.transitions.create(['margin', 'width'], {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.leavingScreen
-  }),
-  ...(open && {
-    width: `calc(100% - ${drawerWidth}px)`,
-    marginLeft: `${drawerWidth}px`,
-    transition: theme.transitions.create(['margin', 'width'], {
-      easing: theme.transitions.easing.easeOut,
-      duration: theme.transitions.duration.enteringScreen
-    })
-  })
-}))
-
-const DrawerHeader = styled('div')(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  padding: theme.spacing(0, 1),
-  // necessary for content to be below app bar
-  ...theme.mixins.toolbar,
-  justifyContent: 'flex-end'
-}))
+const menu = [
+  {
+    section: 'Principal',
+    items: [
+      { title: 'Dashboard', path: '/', icon: Icons.dashboard, id: 'nav-dashboard' },
+    ]
+  },
+  {
+    section: 'Gestión',
+    items: [
+      { title: 'Clientes',       path: '/clientes',      icon: Icons.clientes, id: 'nav-clientes' },
+      { title: 'Equipos',        path: '/equipos',       icon: Icons.equipos,  id: 'nav-equipos' },
+      { title: 'Mantenimiento',  path: '/mantenimiento', icon: '🛠️',          id: 'nav-mantenimiento' },
+    ]
+  },
+  {
+    section: 'Finanzas',
+    items: [
+      { title: 'Ventas', path: '/ventas', icon: Icons.ventas, id: 'nav-ventas' },
+      { title: 'Pagos',  path: '/pagos',  icon: Icons.pagos,  id: 'nav-pagos'  },
+    ]
+  },
+  {
+    section: 'Análisis',
+    items: [
+      { title: 'Reportes', path: '/Reportes', icon: Icons.reportes, id: 'nav-reportes' },
+    ]
+  },
+  {
+    section: 'Sistema',
+    items: [
+      { title: 'Ajustes', path: '/ajustes', icon: '⚙️', id: 'nav-ajustes' },
+    ]
+  }
+]
 
 export default function MenuPrincipal () {
-  const theme = useTheme()
-  const [open, setOpen] = React.useState(false)
+  const [collapsed, setCollapsed] = useState(false)
   const location = useLocation()
   const path = location.pathname
 
-  const handleDrawerOpen = () => {
-    setOpen(true)
+  const toggleSidebar = () => setCollapsed(c => !c)
+
+  const getPageTitle = () => {
+    const all = menu.flatMap(s => s.items)
+    const found = all.find(item =>
+      item.path === path || (item.path !== '/' && path.startsWith(item.path))
+    )
+    return found ? found.title : 'Dashboard'
   }
-
-  const handleDrawerClose = () => {
-    setOpen(false)
-  }
-
-  /* 1. defie las rutas que va a tomar la pagina segun el texto que seleccione en el menu1
-         2. Dentro del path se coloca la ruta donde se debe direccionar, las rutas se encuentran en la funcion Rutas
-         3. creea el listado mediante el mapeo que es un ciclo para no estar repitiendo codigo en la parte del {menu1.map((item, index) => (.
-         4. los nombres los extrae de menu1, son los nombres de los titulos del encabezado
-         5. tambien extrae el path que es donde obtiene la ruta */
-
-  const menu1 = [
-    { title: 'clientes', path: '/clientes' },
-    { title: 'equipos', path: '/equipos' },
-    { title: 'ventas', path: '/ventas' },
-    { title: 'pagos', path: '/pagos' },
-    { title: 'reportes', path: '/reportes' }
-  ]
 
   return (
-    <Box sx={{ display: 'flex' }}>
-      <CssBaseline />
-      <AppBar position='fixed' open={open}>
-        <Toolbar>
-          <IconButton
-            color='inherit'
-            aria-label='open drawer'
-            onClick={handleDrawerOpen}
-            edge='start'
-            sx={{ mr: 2, ...(open && { display: 'none' }) }}
+    <div className="app-layout">
+      {/* ─── SIDEBAR ─────────────────────────────────── */}
+      <aside className={`sidebar${collapsed ? ' collapsed' : ''}`}>
+
+        {/* Logo */}
+        <div className="sidebar-logo">
+          <div className="sidebar-logo-icon">⚡</div>
+          {!collapsed && (
+            <div className="sidebar-logo-text">
+              <h2>ElectroTaller</h2>
+              <span>Sistema de Mantenimiento</span>
+            </div>
+          )}
+        </div>
+
+        {/* Navegación */}
+        <nav className="sidebar-nav">
+          {menu.map(section => (
+            <div key={section.section}>
+              {!collapsed && (
+                <div className="sidebar-section-title">{section.section}</div>
+              )}
+              {section.items.map(item => (
+                <Link
+                  key={item.id}
+                  id={item.id}
+                  to={item.path}
+                  className={`sidebar-nav-item${
+                    (item.path === '/' ? path === '/' : path.startsWith(item.path))
+                      ? ' active' : ''
+                  }`}
+                  title={collapsed ? item.title : undefined}
+                >
+                  <span className="sidebar-nav-icon">{item.icon}</span>
+                  {!collapsed && (
+                    <span className="sidebar-nav-text">{item.title}</span>
+                  )}
+                </Link>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        {/* Toggle */}
+        <div className="sidebar-footer">
+          <button
+            id="sidebar-toggle"
+            className="sidebar-toggle-btn"
+            onClick={toggleSidebar}
+            title={collapsed ? 'Expandir menú' : 'Colapsar menú'}
           >
-            <MenuIcon />
-          </IconButton>
-          <Typography variant='h6' noWrap component='div'>
-            PANTALLA PRINCIPAL
-          </Typography>
-        </Toolbar>
-      </AppBar>
-      <div className='container'>
-        <Drawer
-          sx={{
-            width: drawerWidth,
-            flexShrink: 0,
-            '& .MuiDrawer-paper': {
-              width: drawerWidth,
-              boxSizing: 'border-box',
-              display: 'flex',
-              justifyContent: 'center', // Centra horizontalmente
-              alignItems: 'center'// Centra verticalmente
-            }
-          }}
-          variant='persistent'
-          anchor='left'
-          open={open}
-        >
-          <DrawerHeader>
-            <IconButton onClick={handleDrawerClose}>
-              {theme.direction === 'ltr' ? <ChevronLeftIcon /> : <ChevronRightIcon />}
-            </IconButton>
-          </DrawerHeader>
-          <Divider />
+            <span>{collapsed ? '→' : '←'}</span>
+            {!collapsed && <span>Colapsar</span>}
+          </button>
+        </div>
+      </aside>
 
-          <List>
-            {menu1.map((item, index) => (
-              <ListItem
+      {/* ─── CONTENIDO PRINCIPAL ─────────────────────── */}
+      <div className={`app-main-content${collapsed ? ' sidebar-collapsed' : ''}`}>
 
-              // eslint-disable-next-line react/jsx-props-no-multi-spaces
-                key={item.title} disablePadding
-                component={Link}
-                to={item.path}
-                button
-                selected={item.path === path}
-              >
-                <ListItemButton>
-                  <ListItemIcon>
-                    {index % 2 === 0 ? <InboxIcon /> : <MailIcon />}
-                  </ListItemIcon>
-                  <ListItemText primary={item.title} />
-                </ListItemButton>
-              </ListItem>
-            ))}
-          </List>
+        {/* Topbar */}
+        <header className={`topbar${collapsed ? ' sidebar-collapsed' : ''}`}>
+          <div className="topbar-breadcrumb">
+            <span>ElectroTaller</span>
+            <span>›</span>
+            <span>{getPageTitle()}</span>
+          </div>
+          <div className="topbar-actions">
+            <span style={{ fontSize: '13px', color: 'var(--clr-text-muted)' }}>
+              {new Date().toLocaleDateString('es-HN', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+              })}
+            </span>
+          </div>
+        </header>
 
-          <Main open={open}>
-            <DrawerHeader />
-          </Main>
-
-        </Drawer>
+        {/* Outlet para las rutas hijas */}
+        <Outlet />
       </div>
-      <Outlet />
-
-    </Box>
-
+    </div>
   )
 }

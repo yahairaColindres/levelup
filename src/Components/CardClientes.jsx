@@ -1,63 +1,103 @@
-import Card from '@mui/material/Card'
-import CardActions from '@mui/material/CardActions'
-import CardContent from '@mui/material/CardContent'
-import CardMedia from '@mui/material/CardMedia'
-import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
-import Modal from '@mui/material/Modal'
-import * as React from 'react'
-import Box from '@mui/material/Box'
+import React, { useState } from 'react'
 import ClienteDetalle from './ClienteDetalle'
 
-export default function CardClientes (props) {
-  const { clientes } = props
-  const { name, photo } = clientes
-  const [open, setOpen] = React.useState(false)
-  const handleOpen = () => setOpen(true)
-  const handleClose = () => setOpen(false)
-  // handel open se usa para llamar el modal, envia el valor en verdadero siemrep
-  // es necesario usar el use state para abrir y cerrar
-  // se debe importar la libreria del modal
-  // se debe importar la pantalla del card donde se pintara la informacion
-  // en el boton se llama el onclick se llama al handelOpen
+const catConfig = {
+  VIP:     { cls: 'badge-cat-vip',     emoji: '⭐' },
+  Regular: { cls: 'badge-cat-regular', emoji: '👤' },
+  Nuevo:   { cls: 'badge-cat-nuevo',   emoji: '🆕' }
+}
+
+export default function CardClientes ({ clientes }) {
+  const [open, setOpen] = useState(false)
+  const { name, photo, CategoryCostumer } = clientes
+  const categoria = CategoryCostumer?.name || 'Nuevo'
+  const catStyle = catConfig[categoria] || catConfig.Nuevo
+
+  const initials = (name || '?').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()
 
   return (
-    <div className='box'>
-      <Card sx={{ maxWidth: 545, height: 250 }}>
-        <CardMedia
-          sx={{ height: 140, width: 300, backgroundSize: 'contain' }}
-          image={photo}
-          title='name'
-        />
+    <>
+      <div
+        className="item-card"
+        onClick={() => setOpen(true)}
+        style={{ cursor: 'pointer' }}
+      >
+        {/* Imagen / avatar */}
+        <div className="item-card-media">
+          {photo ? (
+            <img
+              src={photo}
+              alt={name}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+          ) : (
+            <div style={{
+              width: '100%', height: '100%',
+              background: 'linear-gradient(135deg, #1e3a5f, #1a2740)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center'
+            }}>
+              <div style={{
+                width: 60, height: 60, borderRadius: '50%',
+                background: 'linear-gradient(135deg, var(--clr-primary), var(--clr-accent))',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 24, fontWeight: 700, color: 'white',
+                fontFamily: 'var(--font-display)'
+              }}>
+                {initials}
+              </div>
+            </div>
+          )}
+        </div>
 
-        <CardContent>
-          <Typography gutterBottom variant='h5' component='div'>
-            {name}
-          </Typography>
+        {/* Info */}
+        <div className="item-card-body">
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+            <div className="item-card-name">{name || 'Sin nombre'}</div>
+            <span className={`badge ${catStyle.cls}`}>
+              {catStyle.emoji} {categoria}
+            </span>
+          </div>
+          <div className="item-card-meta">
+            {clientes.phone || clientes.tel || clientes.email || '—'}
+          </div>
+        </div>
 
-        </CardContent>
-        <CardActions>
-          <Button onClick={handleOpen} size='small'>
-            Ver informacion
-          </Button>
-        </CardActions>
-      </Card>
-
-      <div>
-        <Modal
-          open={open}
-          onClose={handleClose}
-                    // cierra modal
-                    // pinta el detalle del cliente en la parte de box
-          aria-labelledby='modal-modal-title'
-          aria-describedby='modal-modal-description'
-        >
-          <Box className='modalstyle'>
-            <ClienteDetalle clientes={clientes} handleClose={handleClose} />
-          </Box>
-        </Modal>
+        {/* Footer */}
+        <div className="item-card-footer">
+          <span style={{ fontSize: 12, color: 'var(--clr-text-muted)' }}>
+            {clientes.address || 'Sin dirección'}
+          </span>
+          <button
+            id={`btn-detalle-cliente-${clientes.id || name}`}
+            className="btn btn-outline btn-sm"
+            onClick={e => { e.stopPropagation(); setOpen(true) }}
+          >
+            Ver →
+          </button>
+        </div>
       </div>
 
-    </div>
+      {/* Modal detalle */}
+      {open && (
+        <div
+          className="modal-overlay"
+          onClick={e => e.target === e.currentTarget && setOpen(false)}
+        >
+          <div className="modal-container modal-lg">
+            <div className="modal-header">
+              <h2>👤 Detalle del Cliente</h2>
+              <button
+                id="close-detalle-cliente"
+                className="modal-close-btn"
+                onClick={() => setOpen(false)}
+              >✕</button>
+            </div>
+            <div className="modal-body">
+              <ClienteDetalle clientes={clientes} handleClose={() => setOpen(false)} />
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   )
 }

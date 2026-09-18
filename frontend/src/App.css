@@ -1,0 +1,10 @@
+/* App.css - estilos globales de la aplicación */
+#root {
+  min-height: 100vh;
+  background-color: #0d1117;
+}
+
+.App {
+  display: flex;
+  min-height: 100vh;
+}
