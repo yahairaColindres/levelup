@@ -3,6 +3,7 @@ services:
     name: levelup
     runtime: node
     plan: free
+    healthCheckPath: /health
     buildCommand: npm run build
     startCommand: npm start
     envVars:
