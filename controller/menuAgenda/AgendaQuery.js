@@ -1,4 +1,4 @@
-import MenuAgenda from '../../models/menuAgenda.js'
+import MenuAgenda from '../../models/MenuAgenda.js'
 import { Op } from 'sequelize'
 import MenuRecipe from '../../models/MenuRecipe.js'
 
